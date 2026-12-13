@@ -68,3 +68,15 @@
 @media(max-width:520px){.presenter-toolbar{flex-wrap:nowrap;gap:4px}.presenter-toolbar .offline-status{min-width:0;flex:1;font-size:11px;padding:3px 4px;line-height:1.1}.presenter-toolbar .photo-actions{flex-wrap:nowrap;gap:5px}.presenter-toolbar .photo-actions button{font-size:13px;white-space:nowrap;padding:4px 8px}}
 
 .presenter-stage:has(img[src*="images/vs26/"]){top:calc(54px + env(safe-area-inset-top));bottom:calc(112px + env(safe-area-inset-bottom));padding:0;background:#062844;border-radius:12px;overflow:hidden}
+
+.presenter-image-stage{touch-action:none!important;cursor:zoom-in;isolation:isolate}
+.presenter-image-stage.magnified{cursor:grab}
+.presenter-image-stage.magnified:active{cursor:grabbing}
+.presenter-image-stage.magnified img{animation:none!important;will-change:transform}
+nav.presenter-pagination{gap:6px}
+nav.presenter-pagination .page-progress{flex:1 1 0;min-width:28px;max-width:420px;width:0;margin:0}
+nav.presenter-pagination button[data-zoom]{font-size:21px;padding:0;touch-action:manipulation}
+nav.presenter-pagination button.zoom-value{width:48px;font-size:13px;font-weight:600;color:#d3e997;opacity:1}
+nav.presenter-pagination .reader-page-count{min-width:0;white-space:nowrap}
+@media(max-width:470px){nav.presenter-pagination{gap:4px;left:5px;right:5px}nav.presenter-pagination button{width:36px;min-width:0}nav.presenter-pagination .reader-page-count{font-size:12px}}
+@media(max-width:350px){nav.presenter-pagination button{width:31px}nav.presenter-pagination button.zoom-value{width:39px;font-size:11px}}
