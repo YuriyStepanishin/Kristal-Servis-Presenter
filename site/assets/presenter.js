@@ -187,6 +187,7 @@ window.createKristalPresenter = function createKristalPresenter(React, elements)
 
     const pages = useMemo(() => [...bundled, ...localPages], [bundled, localPages]);
     const allCatalogs = useMemo(() => unique([...bundled.map(page => page.tm).filter(Boolean), ...catalogs]), [bundled, catalogs]);
+    const brandPages = brand === ALL ? pages : pages.filter(page => page.tm === brand);
     const groupPages = group === ALL ? pages : pages.filter(page => page.group === group);
     const subgroupPages = subgroup === ALL ? groupPages : groupPages.filter(page => page.subgroups.includes(subgroup));
     const matches = brand === ALL ? subgroupPages : subgroupPages.filter(page => page.tm === brand);
@@ -199,7 +200,6 @@ window.createKristalPresenter = function createKristalPresenter(React, elements)
     function selectGroup(value) {
       setGroup(value);
       setSubgroup(ALL);
-      setBrand(ALL);
       setSelected(null);
     }
 
@@ -215,16 +215,16 @@ window.createKristalPresenter = function createKristalPresenter(React, elements)
     }
 
     const filters = jsx(Filters, {
-      groups: [ALL, ...unique([...pages.map(page => page.group), ...(catalogs.length ? [PHOTO_GROUP] : [])])],
-      subgroups: [ALL, ...unique(groupPages.flatMap(page => page.subgroups))],
+      groups: [ALL, ...unique([...brandPages.map(page => page.group), ...((brand === ALL ? catalogs.length : catalogs.includes(brand)) ? [PHOTO_GROUP] : [])])],
+      subgroups: [ALL, ...unique(groupPages.filter(page=>brand===ALL||page.tm===brand).flatMap(page => page.subgroups))],
       brands: [ALL, ...visibleCatalogs],
       selectedGroup: group,
       selectedSubgroup: subgroup,
       selectedBrand: brand,
       onSelectGroup: selectGroup,
-      onSelectSubgroup: value => { setSubgroup(value); setBrand(ALL); setSelected(null); },
+      onSelectSubgroup: value => { setSubgroup(value); setSelected(null); },
       onSelectBrand: value => { setBrand(value); setSelected(null); },
-      onReset: () => selectGroup(ALL),
+      onReset: () => { setBrand(ALL); selectGroup(ALL); },
     });
 
     const status = jsxs("div", { className: "presenter-toolbar", children: [
@@ -254,28 +254,3 @@ window.createKristalPresenter = function createKristalPresenter(React, elements)
   };
 };
 
-window.packSheets = pages => {
-  const sheets = [], groups = new Map();
-  for(const page of pages){
-    if(!page.image.startsWith("images/catalogs/vodnyj-svit/")){sheets.push(page);continue}
-    const title=page.title.replace("»з маринованою","» з маринованою").replace(" (пластикова упаковка)",", 180 г");
-    const match=title.match(/,?\s+(\d+)\s*г$/);
-    const name=match?title.slice(0,match.index):title;
-    const key=JSON.stringify([page.subgroups,name]);
-    if(!groups.has(key)){
-      const sheet={...page,title:name,packs:[]};
-      groups.set(key,sheet);
-      sheets.push(sheet);
-    }
-    const packs=groups.get(key).packs;
-    packs.push({...page,grams:match?Number(match[1]):null});
-    packs.sort((a,b)=>a.grams-b.grams);
-  }
-  return sheets;
-};
-window.oceanSheet = (page,jsx) => jsx("div",{className:"ocean-sheet count-"+page.packs.length,children:
-  page.packs.map(pack=>jsx("figure",{children:[
-    jsx("img",{src:pack.image,alt:pack.title,draggable:false,onError:e=>{e.currentTarget.alt="Фото недоступне · "+pack.title}},"photo"),
-    pack.grams && jsx("figcaption",{children:pack.grams+" г"},"weight")
-  ]},pack.image))
-});
