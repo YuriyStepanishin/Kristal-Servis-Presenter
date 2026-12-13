@@ -253,3 +253,29 @@ window.createKristalPresenter = function createKristalPresenter(React, elements)
     ] }) });
   };
 };
+
+window.packSheets = pages => {
+  const sheets = [], groups = new Map();
+  for(const page of pages){
+    if(!page.image.startsWith("images/catalogs/vodnyj-svit/")){sheets.push(page);continue}
+    const title=page.title.replace("»з маринованою","» з маринованою").replace(" (пластикова упаковка)",", 180 г");
+    const match=title.match(/,?\s+(\d+)\s*г$/);
+    const name=match?title.slice(0,match.index):title;
+    const key=JSON.stringify([page.subgroups,name]);
+    if(!groups.has(key)){
+      const sheet={...page,title:name,packs:[]};
+      groups.set(key,sheet);
+      sheets.push(sheet);
+    }
+    const packs=groups.get(key).packs;
+    packs.push({...page,grams:match?Number(match[1]):null});
+    packs.sort((a,b)=>a.grams-b.grams);
+  }
+  return sheets;
+};
+window.oceanSheet = (page,jsx) => jsx("div",{className:"ocean-sheet count-"+page.packs.length,children:
+  page.packs.map(pack=>jsx("figure",{children:[
+    jsx("img",{src:pack.image,alt:pack.title,draggable:false,onError:e=>{e.currentTarget.alt="Фото недоступне · "+pack.title}},"photo"),
+    pack.grams && jsx("figcaption",{children:pack.grams+" г"},"weight")
+  ]},pack.image))
+});
