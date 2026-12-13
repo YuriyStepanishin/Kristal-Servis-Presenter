@@ -1,0 +1,15 @@
+import {readFileSync, readdirSync, cpSync, rmSync} from 'node:fs';
+import {createHash} from 'node:crypto';
+import {join} from 'node:path';
+import {writeFileSync} from 'node:fs';
+const files=readdirSync('site',{recursive:true,withFileTypes:true}).filter(f=>f.isFile()).map(f=>join(f.parentPath,f.name).replaceAll('\\','/').slice(5)).sort();
+const jpg=files.filter(x=>x.endsWith('.jpg'));
+const app=readFileSync('site/assets/index-15d9901a7762.js','utf8');
+if(jpg.length!==269 || jpg.filter(x=>x.includes('/vodnyj-svit/')).length!==98 || jpg.some(x=>!app.includes(x))) throw Error('Catalog mismatch');
+const hash=createHash('sha256');
+for(const file of files) hash.update(file).update(readFileSync('site/'+file));
+const sw=readFileSync('site/sw.js','utf8').replace(/^const BUILD_ID = .*;$/m,'const BUILD_ID = "'+hash.digest('hex').slice(0,16)+'";').replace(/^const FILES = .*;$/m,'const FILES = '+JSON.stringify(files.filter(x=>x!=='sw.js').map(x=>'./'+x))+';');
+rmSync('dist',{recursive:true,force:true});
+cpSync('site','dist',{recursive:true});
+writeFileSync('dist/sw.js',sw);
+console.log('269 JPG, including 98 Vodnyi Svit products.');

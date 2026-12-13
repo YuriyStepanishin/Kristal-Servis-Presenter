@@ -1,0 +1,30 @@
+{
+  "name": "Кристал Сервіс Presenter",
+  "short_name": "KS Presenter",
+  "description": "Електронний презентатор каталогів Кристал Сервіс",
+  "start_url": "./",
+  "scope": "./",
+  "display": "fullscreen",
+  "orientation": "portrait",
+  "background_color": "#07120e",
+  "theme_color": "#10261d",
+  "lang": "uk",
+  "icons": [
+    {
+      "src": "./icons/icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    },
+    {
+      "src": "./icons/192.png",
+      "sizes": "192x192",
+      "type": "image/png"
+    },
+    {
+      "src": "./icons/512.png",
+      "sizes": "512x512",
+      "type": "image/png"
+    }
+  ]
+}

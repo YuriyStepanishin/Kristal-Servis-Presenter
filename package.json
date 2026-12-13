@@ -4,9 +4,10 @@
   "version": "1.0.0",
   "type": "module",
   "scripts": {
-    "dev": "vite",
-    "build": "tsc -b && vite build",
-    "preview": "vite preview"
+    "dev": "vite site --config vite.site.mjs",
+    "build": "node build.mjs",
+    "preview": "vite preview",
+    "dev:legacy": "vite"
   },
   "dependencies": {
     "@vitejs/plugin-react": "latest",
