@@ -26,5 +26,7 @@
       "sizes": "512x512",
       "type": "image/png"
     }
-  ]
+  ],
+  "id": "./",
+  "prefer_related_applications": false
 }

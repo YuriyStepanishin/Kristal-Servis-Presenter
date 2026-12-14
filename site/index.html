@@ -7,6 +7,11 @@
     <meta name="description" content="Презентатор каталогів Kristal Service" />
     <link rel="icon" type="image/svg+xml" href="./icons/icon.svg" />
     <link rel="manifest" href="./manifest.webmanifest" />
+    <link rel="apple-touch-icon" href="./icons/192.png" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-title" content="KS Presenter" />
+    <script src="./assets/install.js"></script>
     <title>Kristal Service Presenter</title>
     <script defer src="./assets/vs-catalog.js"></script>
     <script defer src="./assets/presenter.js"></script>
@@ -17,6 +22,15 @@
   </head>
   <body>
     <div id="root"></div>
+    <dialog id="install-help" class="photo-dialog" aria-labelledby="install-title">
+      <h2 id="install-title">Встановити презентер</h2>
+      <ol></ol>
+      <p>Для роботи без інтернету запустіть презентер з іконки та дочекайтеся завершення завантаження каталогу.</p>
+      <form method="dialog" class="photo-actions">
+        <button id="install-retry" type="button" data-install hidden>Встановити</button>
+        <button autofocus>Зрозуміло</button>
+      </form>
+    </dialog>
   </body>
 </html>
 

@@ -229,6 +229,7 @@ window.createKristalPresenter = function createKristalPresenter(React, elements)
 
     const status = jsxs("div", { className: "presenter-toolbar", children: [
       jsx(OfflineStatus, {}),
+      jsx("button", { className: "install-button", type: "button", "data-install": true, children: "Встановити" }),
       jsxs("div", { className: "photo-actions", children: [
         jsx("button", { type: "button", disabled: storage !== "ready", onClick: () => setMode("photo"), children: "+ Фото" }),
         jsx("button", { type: "button", disabled: storage !== "ready", onClick: () => setMode("catalog"), children: "+ Каталог" }),

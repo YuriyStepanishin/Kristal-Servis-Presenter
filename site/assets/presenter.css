@@ -80,3 +80,20 @@ nav.presenter-pagination button.zoom-value{width:48px;font-size:13px;font-weight
 nav.presenter-pagination .reader-page-count{min-width:0;white-space:nowrap}
 @media(max-width:470px){nav.presenter-pagination{gap:4px;left:5px;right:5px}nav.presenter-pagination button{width:36px;min-width:0}nav.presenter-pagination .reader-page-count{font-size:12px}}
 @media(max-width:350px){nav.presenter-pagination button{width:31px}nav.presenter-pagination button.zoom-value{width:39px;font-size:11px}}
+
+.install-button{display:none}
+.can-install .install-button{display:block;background:#d3e997;color:#10261d;border:0;border-radius:10px;min-height:42px;padding:0 14px;font:700 15px system-ui;cursor:pointer;margin-left:auto}
+#install-help{line-height:1.45;font-family:system-ui}
+#install-help h2{margin:0;font-size:21px}
+#install-help ol{padding-left:22px}
+#install-help li+li{margin-top:9px}
+#install-help p{color:#c9decf;font-size:14px}
+#install-help button[hidden]{display:none}
+@media(max-width:650px){
+ .can-install .presenter-toolbar{display:grid;grid-template-columns:1fr auto;gap:4px 6px}
+ .can-install .presenter-toolbar .offline-status{order:3;grid-column:1/-1;max-width:100%;padding:2px 5px;font-size:11px;line-height:14px;justify-self:center}
+ .can-install .install-button{margin:0;font-size:13px;padding:0 5px}
+ .can-install .presenter-toolbar .photo-actions button{font-size:13px;padding:4px 7px}
+ .can-install .presenter-toolbar .photo-notice{grid-column:1/-1}
+ .can-install .reader-panel .presenter-stage{top:calc(env(safe-area-inset-top) + 82px)}
+}
