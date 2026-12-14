@@ -16,5 +16,13 @@ for(const file of files) hash.update(file).update(readFileSync('site/'+file));
 const sw=readFileSync('site/sw.js','utf8').replace(/^const BUILD_ID = .*;$/m,'const BUILD_ID = "'+hash.digest('hex').slice(0,16)+'";').replace(/^const FILES = .*;$/m,'const FILES = '+JSON.stringify(files.filter(x=>x!=='sw.js').map(x=>'./'+x))+';');
 rmSync('dist',{recursive:true,force:true});
 cpSync('site','dist',{recursive:true,filter:src=>!src.endsWith('vodnyj-svit')});
-writeFileSync('dist/sw.js',sw);
+const metadata = app.match(/var v=\{pages:.*$/m)?.[0];
+if (!metadata) throw Error("Missing catalog metadata");
+const catalogHash = createHash("sha256").update(metadata);
+for (const file of [...jpg, "assets/vs-catalog.js", "assets/domashnia-robota.js"])
+  catalogHash.update(file).update(readFileSync("site/"+file));
+const version = catalogHash.digest("hex").slice(0,16);
+const html = readFileSync("site/index.html","utf8").replace('<html lang="uk">', '<html lang="uk" data-catalog-version="'+version+'">');
+writeFileSync('dist/index.html', html);
+writeFileSync('dist/sw.js', sw.replace("const CATALOG_VERSION = null;", 'const CATALOG_VERSION = "'+version+'";'));
 console.log('218 JPG, including 43 Vodnyi Svit and 4 Domashnia Robota sheets.');

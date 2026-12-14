@@ -6,6 +6,87 @@ window.createKristalPresenter = function createKristalPresenter(React, elements)
   const ALL = "Усі";
   const PHOTO_GROUP = "Власні фото";
   const DB_NAME = "kristal-presenter-library";
+  function CatalogNotice() {
+    const [notice, setNotice] = useState(null);
+    const version = document.documentElement.dataset.catalogVersion;
+    const seenKey = "kristal.catalog.seen";
+    useEffect(() => {
+      const workers = navigator.serviceWorker;
+      if (!version || !workers) return;
+      let previous;
+      try {
+        previous = localStorage.getItem(seenKey);
+        if (!previous) localStorage.setItem(seenKey, version);
+      } catch {}
+      if (previous && previous !== version) setNotice("updated");
+      let stopped = false, registration, pending, timer;
+      const removers = [];
+      function listen(target, event, handler) {
+        target.addEventListener(event, handler);
+        removers.push(() => target.removeEventListener(event, handler));
+      }
+      function inspect(worker) {
+        if (!worker || stopped) return;
+        const channel = new MessageChannel();
+        channel.port1.onmessage = ({data}) => {
+          channel.port1.close();
+          if (stopped || data === version || !data) return;
+          function show() {
+            if (worker === workers.controller && worker.state === "activated") {
+              pending = null;
+              setNotice("ready");
+            } else if (worker.state === "redundant") {
+              if (pending === worker) {
+                pending = null;
+                setNotice(null);
+              }
+            } else if (registration.installing === worker || registration.waiting === worker || workers.controller === worker) {
+              if (pending === worker) return;
+              pending = worker;
+              setNotice("downloading");
+            }
+          }
+          listen(worker, "statechange", show);
+          show();
+        };
+        try { worker.postMessage("catalog-version", [channel.port2]); }
+        catch { channel.port1.close(); }
+      }
+      function check() {
+        if (document.visibilityState === "visible" && navigator.onLine && !registration.installing)
+          registration.update().catch(() => {});
+      }
+      workers.ready.then(reg => {
+        if (stopped) return;
+        registration = reg;
+        listen(reg, "updatefound", () => inspect(reg.installing));
+        listen(workers, "controllerchange", () => inspect(workers.controller));
+        listen(window, "online", check);
+        listen(document, "visibilitychange", check);
+        inspect(reg.installing || reg.waiting || workers.controller);
+        timer = setInterval(check, 15 * 60 * 1000);
+      }).catch(() => {});
+      return () => {
+        stopped = true;
+        clearInterval(timer);
+        removers.forEach(remove => remove());
+      };
+    }, [version]);
+    if (!notice) return null;
+    function dismiss() {
+      if (notice === "updated") {
+        try { localStorage.setItem(seenKey, version); } catch {}
+      }
+      setNotice(null);
+    }
+    return jsxs("aside", { className:"catalog-notice", children:[
+      jsx("span", { role:"status", children: notice === "updated" ? "Каталог оновлено" :
+        notice === "ready" ? "Нова версія каталогу готова" : "Є оновлення каталогу. Завантажуємо…" }),
+      notice === "ready" && jsx("button", { type:"button", onClick:() => location.reload(), children:"Відкрити" }),
+      jsx("button", { type:"button", onClick:dismiss, "aria-label":"Закрити сповіщення", children:"×" }),
+    ] });
+  }
+
 
   function openLibrary() {
     return new Promise((resolve, reject) => {
@@ -229,6 +310,7 @@ window.createKristalPresenter = function createKristalPresenter(React, elements)
 
     const status = jsxs("div", { className: "presenter-toolbar", children: [
       jsx(OfflineStatus, {}),
+      jsx(CatalogNotice, {}),
       jsx("button", { className: "install-button", type: "button", "data-install": true, children: "Встановити" }),
       storage === "unavailable" && jsx("span", { role: "status", children: "Локальне сховище недоступне в цьому режимі." }),
       notice && jsx("span", { className: "photo-notice", role: "status", children: notice }),
