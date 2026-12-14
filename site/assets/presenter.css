@@ -63,7 +63,6 @@
 .presenter-stage:has(.ocean-sheet) .product-caption{color:white}
 .presenter-stage:has(.ocean-sheet) .product-caption a{color:#a9edff}
 @media(min-aspect-ratio:1/1){.count-5 figure{grid-column:span 2}.count-5 figure:nth-child(4){grid-column:2/span 2}.count-5 figure:last-child{grid-column:4/span 2}}
-@media(max-width:380px){.presenter-toolbar .offline-status{font-size:10px;padding:4px;max-width:37%}.presenter-toolbar .photo-actions button{font-size:13px;padding:4px 8px}}
 
 @media(max-width:520px){.presenter-toolbar{flex-wrap:nowrap;gap:4px}.presenter-toolbar .offline-status{min-width:0;flex:1;font-size:11px;padding:3px 4px;line-height:1.1}.presenter-toolbar .photo-actions{flex-wrap:nowrap;gap:5px}.presenter-toolbar .photo-actions button{font-size:13px;white-space:nowrap;padding:4px 8px}}
 
@@ -89,11 +88,9 @@ nav.presenter-pagination .reader-page-count{min-width:0;white-space:nowrap}
 #install-help li+li{margin-top:9px}
 #install-help p{color:#c9decf;font-size:14px}
 #install-help button[hidden]{display:none}
+.presenter-toolbar{justify-content:center}
 @media(max-width:650px){
- .can-install .presenter-toolbar{display:grid;grid-template-columns:1fr auto;gap:4px 6px}
- .can-install .presenter-toolbar .offline-status{order:3;grid-column:1/-1;max-width:100%;padding:2px 5px;font-size:11px;line-height:14px;justify-self:center}
- .can-install .install-button{margin:0;font-size:13px;padding:0 5px}
- .can-install .presenter-toolbar .photo-actions button{font-size:13px;padding:4px 7px}
- .can-install .presenter-toolbar .photo-notice{grid-column:1/-1}
- .can-install .reader-panel .presenter-stage{top:calc(env(safe-area-inset-top) + 82px)}
+ .presenter-toolbar{flex-wrap:nowrap;gap:6px}
+ .presenter-toolbar .offline-status{min-width:0;max-width:100%;font-size:12px;line-height:1.15;padding:4px 6px}
+ .can-install .install-button{flex:none;font-size:13px;padding:0 10px}
 }
