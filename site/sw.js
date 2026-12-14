@@ -4,6 +4,12 @@ const CACHE_PREFIX = `kristal-presenter:${self.registration.scope}:`;
 const CACHE_NAME = CACHE_PREFIX + BUILD_ID;
 const ASSETS = FILES.map((file) => new URL(file, self.registration.scope).href);
 let preparation;
+const subscribers = new Set();
+let percent = 0;
+function report(remaining) {
+  percent = Math.floor(100 * (ASSETS.length - remaining) / ASSETS.length);
+  for (const port of subscribers) port.postMessage(percent);
+}
 
 async function missingAssets(cache) {
   const cached = new Set((await cache.keys()).map((request) => request.url));
@@ -14,9 +20,11 @@ function prepareOffline() {
   preparation ??= (async () => {
     const cache = await caches.open(CACHE_NAME);
     const missing = await missingAssets(cache);
+    report(missing.length);
     for (let start = 0; start < missing.length; start += 8) {
       const batch = missing.slice(start, start + 8);
       await cache.addAll(batch.map((url) => new Request(url, { cache: "reload" })));
+      report(missing.length - start - batch.length);
     }
   })().finally(() => { preparation = undefined; });
 
@@ -44,7 +52,15 @@ self.addEventListener("message", (event) => {
 
   event.waitUntil((async () => {
     try {
-      if (event.data === "offline-prepare") await prepareOffline();
+      if (event.data === "offline-prepare") {
+        subscribers.add(reply);
+        try {
+          if (preparation) reply.postMessage(percent);
+          await prepareOffline();
+        } finally {
+          subscribers.delete(reply);
+        }
+      }
       const cache = await caches.open(CACHE_NAME);
       reply.postMessage((await missingAssets(cache)).length === 0);
     } catch {
