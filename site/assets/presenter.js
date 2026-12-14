@@ -273,6 +273,7 @@ window.createKristalPresenter = function createKristalPresenter(React, elements)
     const subgroupPages = subgroup === ALL ? groupPages : groupPages.filter(page => page.subgroups.includes(subgroup));
     const matches = brand === ALL ? subgroupPages : subgroupPages.filter(page => page.tm === brand);
     const current = matches.find(page => page.id === selected) ?? matches[0];
+    window.usePageTurn(React, matches, current, [group, subgroup, brand]);
     const visibleCatalogs = unique([
       ...subgroupPages.map(page => page.tm).filter(Boolean),
       ...((group === ALL || group === PHOTO_GROUP) && subgroup === ALL ? catalogs : []),
